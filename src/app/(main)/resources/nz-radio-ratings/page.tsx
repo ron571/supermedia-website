@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ResourceSchema from "@/components/ResourceSchema";
-import { dataInfo, nationalStations, aucklandShares, networkNational, factChecks, ageBreakdown, keyStats } from "@/data/nz-radio-ratings";
+import { dataInfo, nationalStations, aucklandShares, networkNational, factChecks, ageBreakdown, keyStats, s3Headlines } from "@/data/nz-radio-ratings";
 
 export const metadata: Metadata = {
   title: "NZ Radio Audience Ratings 2026 — GfK Survey Data by Network",
@@ -50,6 +50,7 @@ const flagStyles = {
 export default function NZRadioRatingsPage() {
   const maxNationalCume = Math.max(...nationalStations.map(s => s.cume));
   const maxAucklandShare = Math.max(...aucklandShares.map(s => s.share));
+  const maxNetworkReach = Math.max(...networkNational.map(n => n.combinedReach));
 
   return (
     <>
@@ -67,7 +68,7 @@ export default function NZRadioRatingsPage() {
             NZ Radio Audience Ratings
           </h1>
           <p className="text-white/70 text-xl max-w-2xl" style={{ lineHeight: 1.65 }}>
-            GfK Survey 1 2026 — national and Auckland audiences by network. What the sellers say vs what the data shows.
+            GfK Survey 3 2026 network results, with station and Auckland detail from Survey 1 2026. What the sellers say vs what the data shows.
           </p>
           <div className="flex flex-wrap gap-4 mt-8 text-sm text-white/50">
             <span>Source: {dataInfo.surveyPeriod}</span>
@@ -102,11 +103,30 @@ export default function NZRadioRatingsPage() {
         </div>
       </section>
 
+      {/* S3 2026 Headlines */}
+      <section className="bg-white pt-16 lg:pt-20">
+        <div className="section-container">
+          <h2 className="text-navy text-2xl font-bold mb-2">Survey 3 2026: what the networks released</h2>
+          <p className="text-grey-dark mb-8 max-w-2xl">Both networks released their GfK S3 2026 headlines on 26 November 2026. These are the networks' own selections from the survey, so each one leads with its best numbers. Station-level figures for S3 were not included.</p>
+          <div className="grid md:grid-cols-2 gap-4">
+            {s3Headlines.map((h) => (
+              <div key={h.network} className="rounded border border-grey-mid p-5">
+                <div className="font-semibold mb-3" style={{ color: networkColors[h.network] }}>{h.network}</div>
+                <ul className="space-y-2 text-sm text-navy list-disc pl-5">
+                  {h.points.map((pt) => <li key={pt}>{pt}</li>)}
+                </ul>
+                <p className="text-xs text-grey-dark mt-4">{h.source}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Network Summary */}
       <section className="bg-white py-16 lg:py-20">
         <div className="section-container">
           <h2 className="text-navy text-2xl font-bold mb-2">Network totals — national</h2>
-          <p className="text-grey-dark mb-8">Combined weekly reach and share of listening across each ownership group. Note: combined network reach is not additive — listeners who tune to multiple stations in a network are counted once.</p>
+          <p className="text-grey-dark mb-8">Combined weekly reach and share of listening across each ownership group. Note: combined network reach is not additive — listeners who tune to multiple stations in a network are counted once. NZME and MediaWorks figures are from S3 2026. Neither network released a total share of listening for S3, so that column is blank until the full survey data is available.</p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm border-collapse">
               <thead>
@@ -123,17 +143,17 @@ export default function NZRadioRatingsPage() {
                     <td className="py-3 pr-4 font-semibold" style={{ color: networkColors[row.network] }}>
                       {row.network}
                     </td>
-                    <td className="py-3 pr-4 text-grey-dark text-xs">{row.stations.join(", ")}</td>
+                    <td className="py-3 pr-4 text-grey-dark text-xs">{row.stations.join(", ")}<div className="text-grey-dark/70 mt-1">{row.period}</div></td>
                     <td className="py-3 pr-4">
                       <div className="flex items-center gap-2">
                         <div className="flex-1 bg-grey-mid/30 rounded h-2 min-w-[100px]">
-                          <div className="h-2 rounded" style={{ width: `${(row.combinedReach / 1850000) * 100}%`, backgroundColor: networkColors[row.network] }} />
+                          <div className="h-2 rounded" style={{ width: `${(row.combinedReach / maxNetworkReach) * 100}%`, backgroundColor: networkColors[row.network] }} />
                         </div>
                         <span className="text-grey-dark w-20 text-right text-xs">{row.combinedReach.toLocaleString()}</span>
                       </div>
                     </td>
                     <td className="py-3">
-                      <span className="font-semibold text-navy">{row.shareOfListening}%</span>
+                      <span className="font-semibold text-navy">{row.shareOfListening !== null ? `${row.shareOfListening}%` : "Not released"}</span>
                     </td>
                   </tr>
                 ))}
@@ -182,7 +202,7 @@ export default function NZRadioRatingsPage() {
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-grey-dark mt-4">Cume figures for mid-ranked stations are estimated from publicly reported ranges. Exact GfK subscriber data available to accredited media buyers.</p>
+          <p className="text-xs text-grey-dark mt-4">Cume figures for mid-ranked stations are estimated from publicly reported ranges. Exact GfK subscriber data available to accredited media buyers. S3 2026 station figures will be added when released.</p>
         </div>
       </section>
 
@@ -298,6 +318,8 @@ export default function NZRadioRatingsPage() {
           <div className="max-w-2xl">
             <h2 className="text-white text-2xl font-bold mb-4">Super Media view</h2>
             <div className="space-y-4 text-white/80 text-sm leading-relaxed">
+              <p>Survey 3 2026 puts MediaWorks at 2.44 million weekly listeners against NZME's 1.86 million. Part of that lead is Sport Nation, which joined MediaWorks this year. When a network grows by acquisition, ask what the like-for-like number is before you move budget on the back of it.</p>
+              <p>Both networks are claiming 25–54. MediaWorks is talking about its whole portfolio, NZME about ZM as a single station. They are answering different questions. Which one matters depends on whether your plan buys a network package or a handful of stations.</p>
               <p>NZME holds a clear advantage in the 45+ demographic — any campaign targeting older New Zealanders should have Newstalk ZB and Gold in the plan. Mediaworks' strength is in 25–44 through More FM and The Breeze, and in urban Auckland through Mai FM.</p>
               <p>The 18–29 segment is the most contested — and the most fragile for traditional radio. Streaming substitution is highest here. ZM and Mai FM still deliver reach, but buyers should cross-reference audio streaming (Spotify, iHeart) to avoid overpaying for a declining demographic in this channel.</p>
               <p>Combined network "reach" figures quoted by both NZME and Mediaworks use monthly unduplicated reach, not the 7-day cume used in GfK. Always ask which metric is being cited — monthly reach will be 30–40% higher than weekly.</p>
