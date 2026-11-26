@@ -13,16 +13,22 @@
  *   5. Re-fact-check each item in factChecks[] against the new survey data
  *   6. Update dataInfo.lastUpdated and dataInfo.surveyPeriod
  *
- * NEXT EXPECTED UPDATE: November/December 2026 (GfK S2 2026)
+ * LAST UPDATE: 27 Nov 2026 from GfK S3/26 headline results released by
+ *   MediaWorks (Lee-Ann Collett email, 26 Nov 2026) and NZME (B2B email, 26 Nov 2026).
+ *   Both releases gave network-level and headline claims only. Station-level
+ *   tables (nationalStations, aucklandShares, ageBreakdown) remain S1 2026 until
+ *   station figures are available.
+ *
+ * NEXT EXPECTED UPDATE: Survey 1 2027
  */
 
 export const dataInfo = {
-  lastUpdated: "2026-06-21",
-  surveyPeriod: "GfK Commercial Radio Survey S1 2026",
+  lastUpdated: "2026-11-27",
+  surveyPeriod: "GfK Commercial Radio Survey S3 2026 (network headlines), S1 2026 (station detail)",
   primarySource: "GfK NZ / NZME press releases / Mediaworks press releases",
   sourceUrl: "https://www.gfk.com/en-nz/insights/press-release",
-  updateSchedule: "Twice yearly — S1 (June/July) and S2 (November/December)",
-  nextExpectedUpdate: "November 2026",
+  updateSchedule: "Multiple surveys per year. S3 2026 released November 2026",
+  nextExpectedUpdate: "Survey 1 2027",
 };
 
 export const nationalStations = [
@@ -54,11 +60,45 @@ export const aucklandShares = [
   { rank: 10, station: "The Rock", network: "Mediaworks", share: 3.2, ageSkew: "25–49" },
 ];
 
-export const networkNational = [
-  { network: "NZME", stations: ["Newstalk ZB", "ZM", "The Hits", "Gold", "Hauraki", "Coast", "Flava"], combinedReach: 1850000, shareOfListening: 42.3 },
-  { network: "Mediaworks", stations: ["The Breeze", "More FM", "Mai FM", "The Rock", "Magic Radio", "The Sound"], combinedReach: 1420000, shareOfListening: 31.6 },
-  { network: "RNZ (public)", stations: ["RNZ National", "RNZ Concert"], combinedReach: 620000, shareOfListening: 11.4 },
-  { network: "Other / Independent", stations: ["Various"], combinedReach: 520000, shareOfListening: 14.7 },
+export const networkNational: {
+  network: string;
+  stations: string[];
+  combinedReach: number;
+  shareOfListening: number | null;
+  period: string;
+}[] = [
+  { network: "Mediaworks", stations: ["The Breeze", "More FM", "Mai FM", "The Rock", "Magic Radio", "The Sound", "Sport Nation"], combinedReach: 2440000, shareOfListening: null, period: "GfK S3 2026 (incl. Sport Nation)" },
+  { network: "NZME", stations: ["Newstalk ZB", "ZM", "The Hits", "Gold", "Hauraki", "Coast", "Flava"], combinedReach: 1860000, shareOfListening: null, period: "GfK S3 2026" },
+  { network: "RNZ (public)", stations: ["RNZ National", "RNZ Concert"], combinedReach: 620000, shareOfListening: 11.4, period: "GfK S1 2026" },
+  { network: "Other / Independent", stations: ["Various"], combinedReach: 520000, shareOfListening: 14.7, period: "GfK S1 2026" },
+];
+
+/**
+ * GfK S3 2026 headline results as released by each network.
+ * Source line for both: GfK Commercial RAM, S3/26, Total NZ, Cume, AP10+, M-S 12mn-12mn
+ * unless otherwise stated.
+ */
+export const s3Headlines = [
+  {
+    network: "Mediaworks",
+    points: [
+      "2.44 million weekly listeners (cume, AP10+). Includes Sport Nation, now part of MediaWorks.",
+      "59.6% share of the 25–54 audience.",
+      "#1 network for 25–54 on share and cume.",
+      "#1 network for 18–39 on share.",
+    ],
+    source: "MediaWorks, Survey 3 results release, 26 November 2026. GfK Commercial RAM S3/26, Total NZ, AP10+, M-S 12mn-12mn. MediaWorks combo includes Sport Nation.",
+  },
+  {
+    network: "NZME",
+    points: [
+      "1.86 million weekly listeners (cume, AP10+).",
+      "Newstalk ZB is the #1 station in the country.",
+      "ZM is the #1 station for 25–54.",
+      "The Hits has its biggest audience on record (no figure released).",
+    ],
+    source: "NZME, 2026 survey results release, 26 November 2026. GfK Commercial RAM S3/26, Cume, Total NZ, AP10+, M-S 12mn-12mn.",
+  },
 ];
 
 export const ageBreakdown = [
@@ -79,7 +119,7 @@ export const factChecks = [
   {
     claim: "\"NZME's audio brands reach 2.7 million New Zealanders each month\" (NZME advertising collateral)",
     verdict: "Partially true — with caveats",
-    independent: "GfK S1 2026 national cume across all NZME stations (7-day reach) is approximately 1.85M. The 2.7M figure uses combined monthly reach across audio and digital platforms, not radio-only weekly listeners. Monthly reach will always be higher than weekly.",
+    independent: "GfK S3 2026 national cume across all NZME stations (7-day reach) is 1.86M, as NZME itself reports. The 2.7M figure uses combined monthly reach across audio and digital platforms, not radio-only weekly listeners. Monthly reach will always be higher than weekly.",
     flag: "orange" as const,
   },
   {
@@ -89,10 +129,28 @@ export const factChecks = [
     flag: "green" as const,
   },
   {
-    claim: "\"Newstalk ZB is New Zealand's #1 radio station\" (NZME)",
+    claim: "\"Newstalk ZB is New Zealand's #1 radio station\" (NZME, S3 2026)",
     verdict: "Confirmed by GfK",
-    independent: "Consistently #1 in GfK surveys by weekly cume (~657,000) and audience share (14.4%). Has held this position for over a decade.",
+    independent: "NZME's S3 2026 release cites GfK S3/26 for this. It matches S1 2026, when Newstalk ZB led on weekly cume (~657,000) and share (14.4%). It has held this position for over a decade.",
     flag: "green" as const,
+  },
+  {
+    claim: "\"More New Zealanders are choosing MediaWorks, with 2.44 million people tuning in every week\" (MediaWorks, S3 2026)",
+    verdict: "GfK-sourced, check the comparison",
+    independent: "The 2.44M is GfK S3/26 weekly cume, AP10+, and it puts MediaWorks ahead of NZME's 1.86M on weekly reach. It includes Sport Nation, which joined MediaWorks this year, so growth against earlier MediaWorks totals is partly acquisition. Ask for the figure with and without Sport Nation before reading it as audience growth.",
+    flag: "orange" as const,
+  },
+  {
+    claim: "\"59.6% share of the 25–54 audience\" (MediaWorks) and \"ZM is the #1 station for 25 to 54 year olds\" (NZME)",
+    verdict: "Both can be true, context needed",
+    independent: "MediaWorks is claiming network share across all its stations combined. NZME is claiming the top single station. A buyer can reach more 25–54s through MediaWorks' portfolio while ZM is still the strongest individual station for that age group. The MediaWorks release does not state the share base (commercial radio or all radio), so ask before using the 59.6% in a plan.",
+    flag: "orange" as const,
+  },
+  {
+    claim: "\"The Hits has never had a bigger audience\" (NZME, S3 2026)",
+    verdict: "Unquantified",
+    independent: "NZME's release gives no cume or share figure for The Hits. A record high may be a small move on the previous survey. Ask for the S3 2026 cume and the S1 2026 comparison.",
+    flag: "orange" as const,
   },
   {
     claim: "\"3.5 million New Zealanders listen to commercial radio each week\" (RadioWorks/industry)",
